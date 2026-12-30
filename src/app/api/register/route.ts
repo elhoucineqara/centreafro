@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Member from '@/models/Member';
+import { campaignYearOf } from '@/lib/campaignYear';
 import mongoose from 'mongoose';
 import { GridFSBucket } from 'mongodb';
 import { Readable } from 'stream';
@@ -100,6 +101,7 @@ export async function POST(req: NextRequest) {
         const cinPdfFileId = await uploadToGridFS(cinPdfFile, 'cin');
 
         const application = {
+            year: campaignYearOf(new Date()),
             fullNameArabic,
             fullNameFrench,
             cni: cni.trim().toUpperCase(),

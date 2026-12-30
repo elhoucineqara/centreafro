@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Member from '@/models/Member';
+import { campaignYearFilter } from '@/lib/campaignYear';
 
 export async function GET(req: NextRequest) {
     try {
@@ -26,19 +27,32 @@ export async function GET(req: NextRequest) {
             ];
         }
 
+        const year = parseInt(searchParams.get('year') || '');
+
         if (status !== 'all') {
             filter.status = status;
         }
 
-        const members = await Member.find(filter)
+        // Kept apart from "filter" because the search already uses $or
+        const fullFilter = year ? { $and: [filter, campaignYearFilter(year)] } : filter;
+
+        // Years present in the current list or in the archive, newest first
+        const years = await Member.aggregate<{ _id: number }>([
+            { $match: { archived: filter.archived } },
+            { $group: { _id: { $ifNull: ['$year', { $year: '$createdAt' }] } } },
+            { $sort: { _id: -1 } },
+        ]);
+
+        const members = await Member.find(fullFilter)
             .sort({ createdAt: -1 })
             .skip((page - 1) * limit)
             .limit(limit);
 
-        const total = await Member.countDocuments(filter);
+        const total = await Member.countDocuments(fullFilter);
 
         return NextResponse.json({
             members,
+            years: years.map((y) => y._id),
             pagination: {
                 total,
                 page,
