@@ -29,7 +29,8 @@ export default function HomeCarousel() {
         return () => clearTimeout(timer);
     }, [index, paused, reducedMotion]);
 
-    const arrow = 'absolute top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-3xl font-bold text-blue-950 shadow-lg ring-2 ring-white transition-transform hover:scale-110';
+    // Tall buttons standing beside the picture, never on top of it
+    const arrow = 'flex h-32 w-9 sm:h-56 sm:w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-amber-300 to-amber-500 text-3xl sm:text-5xl font-bold text-blue-950 shadow-lg ring-2 ring-white transition-transform hover:scale-105';
 
     return (
         <section aria-roledescription="carousel" aria-label="التعريف بالمركز" className="relative overflow-hidden py-16">
@@ -42,33 +43,35 @@ export default function HomeCarousel() {
             </div>
 
             <div
-                className="relative mx-auto w-full max-w-lg px-4"
+                className="relative mx-auto w-full max-w-2xl px-2 sm:px-4"
                 onMouseEnter={() => setPaused(true)}
                 onMouseLeave={() => setPaused(false)}
                 onFocus={() => setPaused(true)}
                 onBlur={() => setPaused(false)}
             >
-                <div className="relative rounded-[2rem] bg-gradient-to-br from-amber-300 via-amber-500 to-sky-300 p-1.5 shadow-2xl shadow-blue-950/60">
-                    <div
-                        className="overflow-hidden rounded-[1.7rem]"
-                        onTouchStart={(e) => { touchStart.current = e.touches[0].clientX; setPaused(true); }}
-                        onTouchEnd={(e) => {
-                            const moved = e.changedTouches[0].clientX - (touchStart.current ?? 0);
-                            // Right-to-left page: swiping right brings the next slide
-                            if (Math.abs(moved) > 40) go(moved > 0 ? 1 : -1);
-                            setPaused(false);
-                        }}
-                    >
-                        <div dir="rtl" className="flex transition-transform duration-500 ease-out" style={{ transform: `translateX(${index * 100}%)` }}>
-                            {SLIDES.map((alt, i) => (
-                                <div key={alt} className="w-full shrink-0" aria-hidden={i !== index}>
-                                    <Image src={`/carousel/${i + 1}.jpg`} alt={alt} width={1080} height={1350} sizes="(max-width: 448px) 100vw, 448px" className="h-auto w-full" />
-                                </div>
-                            ))}
+                <div className="flex items-center gap-2 sm:gap-4">
+                    <button type="button" dir="ltr" onClick={() => go(-1)} aria-label="السابق" className={arrow}>›</button>
+                    <div className="relative min-w-0 flex-1 rounded-[2rem] bg-gradient-to-br from-amber-300 via-amber-500 to-sky-300 p-1.5 shadow-2xl shadow-blue-950/60">
+                        <div
+                            className="overflow-hidden rounded-[1.7rem]"
+                            onTouchStart={(e) => { touchStart.current = e.touches[0].clientX; setPaused(true); }}
+                            onTouchEnd={(e) => {
+                                const moved = e.changedTouches[0].clientX - (touchStart.current ?? 0);
+                                // Right-to-left page: swiping right brings the next slide
+                                if (Math.abs(moved) > 40) go(moved > 0 ? 1 : -1);
+                                setPaused(false);
+                            }}
+                        >
+                            <div dir="rtl" className="flex transition-transform duration-500 ease-out" style={{ transform: `translateX(${index * 100}%)` }}>
+                                {SLIDES.map((alt, i) => (
+                                    <div key={alt} className="w-full shrink-0" aria-hidden={i !== index}>
+                                        <Image src={`/carousel/${i + 1}.jpg`} alt={alt} width={1080} height={1350} sizes="(max-width: 448px) 100vw, 448px" className="h-auto w-full" />
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                     </div>
-                    <button type="button" dir="ltr" onClick={() => go(-1)} aria-label="السابق" className={`${arrow} right-2`}>›</button>
-                    <button type="button" dir="ltr" onClick={() => go(1)} aria-label="التالي" className={`${arrow} left-2`}>‹</button>
+                    <button type="button" dir="ltr" onClick={() => go(1)} aria-label="التالي" className={arrow}>‹</button>
                 </div>
 
                 {/* Time left before the next picture */}
