@@ -20,6 +20,8 @@ export default function AdminDashboardPage() {
     const [totalPages, setTotalPages] = useState(1);
     const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
     const [showArchived, setShowArchived] = useState(false);
+    const [year, setYear] = useState('');
+    const [years, setYears] = useState<number[]>([]);
     const [selectedMember, setSelectedMember] = useState<IMember | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [previewType, setPreviewType] = useState<'image' | 'pdf' | null>(null);
@@ -29,7 +31,7 @@ export default function AdminDashboardPage() {
     const fetchMembers = async () => {
         setLoading(true);
         try {
-            const res = await fetch(`/api/admin/members?q=${search}&status=${statusFilter}&page=${page}&limit=10&archived=${showArchived}`);
+            const res = await fetch(`/api/admin/members?q=${search}&status=${statusFilter}&page=${page}&limit=10&archived=${showArchived}&year=${year}`);
             if (!res.ok) {
                 if (res.status === 401) {
                     router.push('/admin/login');
@@ -39,6 +41,7 @@ export default function AdminDashboardPage() {
             }
             const data = await res.json();
             setMembers(data.members);
+            setYears(data.years);
             setTotalPages(data.pagination.pages);
         } catch (error: unknown) {
             if (error instanceof Error) toast.error(error.message);
@@ -50,7 +53,7 @@ export default function AdminDashboardPage() {
     useEffect(() => {
         fetchMembers();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [search, page, statusFilter, showArchived]);
+    }, [search, page, statusFilter, showArchived, year]);
 
     const handleDelete = async (id: string, name: string) => {
         const result = await MySwal.fire({
@@ -86,8 +89,8 @@ export default function AdminDashboardPage() {
     const handleArchiveAll = async () => {
         const archived = !showArchived;
         const result = await MySwal.fire({
-            title: archived ? 'أرشفة جميع الترشيحات الحالية؟' : 'استرجاع جميع الترشيحات المؤرشفة؟',
-            text: archived ? 'لن يتم حذف أي ملف، ويمكنك استرجاعها من الأرشيف.' : 'ستعود جميع الملفات إلى القائمة الحالية.',
+            title: `${archived ? 'أرشفة الترشيحات الحالية' : 'استرجاع الترشيحات المؤرشفة'} ${year ? `لسنة ${year}` : '(كل السنوات)'}؟`,
+            text: archived ? 'لن يتم حذف أي ملف، ويمكنك استرجاعها من الأرشيف.' : 'ستعود هذه الملفات إلى القائمة الحالية.',
             icon: 'question',
             showCancelButton: true,
             confirmButtonText: archived ? 'نعم، أرشفها' : 'نعم، استرجعها',
@@ -101,7 +104,7 @@ export default function AdminDashboardPage() {
             const res = await fetch('/api/admin/members/archive', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ archived }),
+                body: JSON.stringify({ archived, year: year ? Number(year) : null }),
             });
             if (!res.ok) throw new Error('حدث خطأ أثناء الأرشفة');
             const { count } = await res.json();
@@ -211,7 +214,7 @@ export default function AdminDashboardPage() {
                             ].map((tab) => (
                                 <button
                                     key={tab.label}
-                                    onClick={() => { setShowArchived(tab.archived); setPage(1); }}
+                                    onClick={() => { setShowArchived(tab.archived); setYear(''); setPage(1); }}
                                     className={`px-4 py-2 rounded-xl text-[10px] font-black whitespace-nowrap flex-1 md:flex-initial transition-all ${showArchived === tab.archived
                                         ? 'bg-white text-blue-600 shadow-sm'
                                         : 'text-slate-500 hover:text-slate-900'
@@ -221,6 +224,18 @@ export default function AdminDashboardPage() {
                                 </button>
                             ))}
                         </div>
+
+                        <select
+                            aria-label="السنة"
+                            value={year}
+                            onChange={(e) => { setYear(e.target.value); setPage(1); }}
+                            className="w-full md:w-auto px-4 py-2 rounded-xl text-xs font-black bg-slate-100 text-slate-700 cursor-pointer focus:ring-2 focus:ring-blue-500/30 outline-none"
+                        >
+                            <option value="">كل السنوات</option>
+                            {years.map((y) => (
+                                <option key={y} value={y}>{y}</option>
+                            ))}
+                        </select>
 
                         <button
                             onClick={handleArchiveAll}
