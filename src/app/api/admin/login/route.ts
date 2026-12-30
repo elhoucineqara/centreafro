@@ -8,7 +8,9 @@ export async function POST(req: NextRequest) {
         const adminEmail = process.env.ADMIN_EMAIL;
         const adminPassword = process.env.ADMIN_PASSWORD;
 
-        if (!adminEmail || !adminPassword) {
+        const jwtSecret = process.env.JWT_SECRET;
+
+        if (!adminEmail || !adminPassword || !jwtSecret) {
             return NextResponse.json({ error: 'Server configuration error' }, { status: 500 });
         }
 
@@ -18,7 +20,7 @@ export async function POST(req: NextRequest) {
 
         const token = jwt.sign(
             { email },
-            process.env.JWT_SECRET || 'secret',
+            jwtSecret,
             { expiresIn: '1d' }
         );
 
