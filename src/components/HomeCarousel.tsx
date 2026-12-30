@@ -30,7 +30,7 @@ export default function HomeCarousel() {
     }, [index, paused, reducedMotion]);
 
     // Tall buttons standing beside the picture, never on top of it
-    const arrow = 'flex h-32 w-9 sm:h-56 sm:w-14 shrink-0 items-center justify-center rounded-full bg-white text-3xl sm:text-5xl font-bold text-blue-950 shadow-lg transition-transform hover:scale-105';
+    const arrow = 'flex h-32 w-9 sm:h-56 sm:w-14 shrink-0 items-center justify-center rounded-full bg-transparent text-4xl sm:text-6xl font-light text-white transition hover:bg-white/10';
 
     return (
         <section aria-roledescription="carousel" aria-label="التعريف بالمركز" className="relative overflow-hidden py-16">
@@ -51,7 +51,7 @@ export default function HomeCarousel() {
             >
                 <div className="flex items-center gap-2 sm:gap-4">
                     <button type="button" dir="ltr" onClick={() => go(-1)} aria-label="السابق" className={arrow}>›</button>
-                    <div className="relative min-w-0 flex-1 rounded-[2rem] bg-white/70 p-1.5 shadow-2xl shadow-blue-950/60">
+                    <div className="relative min-w-0 flex-1 rounded-[2rem] shadow-2xl shadow-blue-950/40">
                         <div
                             className="overflow-hidden rounded-[1.7rem]"
                             onTouchStart={(e) => { touchStart.current = e.touches[0].clientX; setPaused(true); }}
