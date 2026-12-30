@@ -45,8 +45,9 @@ export async function POST(req: NextRequest) {
         }
 
         // Check if CNI already exists
+        // An archived candidate may register again
         const existingMember = await Member.findOne({ cni: cni.trim().toUpperCase() });
-        if (existingMember) {
+        if (existingMember && !existingMember.archived) {
             return NextResponse.json(
                 { error: 'رقم بطاقة التعريف الوطنية مسجل مسبقاً' },
                 { status: 400 }
@@ -98,7 +99,7 @@ export async function POST(req: NextRequest) {
         const photoFileId = await uploadToGridFS(photoFile, 'photo');
         const cinPdfFileId = await uploadToGridFS(cinPdfFile, 'cin');
 
-        const member = new Member({
+        const application = {
             fullNameArabic,
             fullNameFrench,
             cni: cni.trim().toUpperCase(),
@@ -113,12 +114,34 @@ export async function POST(req: NextRequest) {
             sector,
             photoUrl: `/api/files/${photoFileId}`,
             cinPdfUrl: `/api/files/${cinPdfFileId}`
-        });
+        };
 
-        await member.save();
+        if (existingMember) {
+            // Keep the earlier application, then replace it with the new one
+            const previous = existingMember.toObject();
+            delete previous._id;
+            delete previous.__v;
+
+            const renewed = await Member.findOneAndUpdate(
+                { _id: existingMember._id, archived: true },
+                {
+                    $push: { history: previous },
+                    $set: { ...application, status: 'pending', archived: false, createdAt: new Date() },
+                },
+                { runValidators: true }
+            );
+            if (!renewed) {
+                return NextResponse.json(
+                    { error: 'رقم بطاقة التعريف الوطنية مسجل مسبقاً' },
+                    { status: 400 }
+                );
+            }
+        } else {
+            await Member.create(application);
+        }
 
         return NextResponse.json(
-            { message: 'تم تسجيل طلبك بنجاح', member },
+            { message: 'تم تسجيل طلبك بنجاح' },
             { status: 201 }
         );
     } catch (err: unknown) {

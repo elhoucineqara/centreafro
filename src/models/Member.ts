@@ -40,6 +40,8 @@ const MemberSchema: Schema = new Schema({
     status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
     archived: { type: Boolean, default: false },
     createdAt: { type: Date, default: Date.now },
+    // Earlier applications of a candidate who registered again, never returned by default
+    history: { type: [Schema.Types.Mixed], default: [], select: false },
 });
 
 export default mongoose.models.Member || mongoose.model<IMember>('Member', MemberSchema);
