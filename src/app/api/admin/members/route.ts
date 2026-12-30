@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
         const archived = searchParams.get('archived') === 'true';
 
         // Records created before archiving existed have no "archived" field
-        const filter: { $or?: Array<{ [key: string]: { $regex: string; $options: string } }>; status?: string; archived: true | { $ne: true } } = {
+        const filter: { $or?: Array<{ [key: string]: { $regex: string; $options: string } }>; archived: true | { $ne: true } } = {
             archived: archived ? true : { $ne: true },
         };
         if (query) {
@@ -29,18 +29,24 @@ export async function GET(req: NextRequest) {
 
         const year = parseInt(searchParams.get('year') || '');
 
-        if (status !== 'all') {
-            filter.status = status;
-        }
+        // A selected year shows all of its records, archived or not
+        const scope = year
+            ? { $and: [filter.$or ? { $or: filter.$or } : {}, campaignYearFilter(year)] }
+            : { ...filter };
+        const fullFilter = status !== 'all' ? { ...scope, status } : scope;
 
-        // Kept apart from "filter" because the search already uses $or
-        const fullFilter = year ? { $and: [filter, campaignYearFilter(year)] } : filter;
-
-        // Years present in the current list or in the archive, newest first
-        const years = await Member.aggregate<{ _id: number }>([
-            { $match: { archived: filter.archived } },
+        // 2026 and 2027 are always offered, plus any other year found in the records
+        const found = await Member.aggregate<{ _id: number }>([
             { $group: { _id: { $ifNull: ['$year', { $year: '$createdAt' }] } } },
-            { $sort: { _id: -1 } },
+        ]);
+        const years = Array.from(new Set([2026, 2027, ...found.map((y) => y._id)])).sort((a, b) => b - a);
+
+        // Totals for the cards, over every page
+        const [all, pending, approved, rejected] = await Promise.all([
+            Member.countDocuments(scope),
+            Member.countDocuments({ ...scope, status: 'pending' }),
+            Member.countDocuments({ ...scope, status: 'approved' }),
+            Member.countDocuments({ ...scope, status: 'rejected' }),
         ]);
 
         const members = await Member.find(fullFilter)
@@ -52,7 +58,8 @@ export async function GET(req: NextRequest) {
 
         return NextResponse.json({
             members,
-            years: years.map((y) => y._id),
+            years,
+            counts: { all, pending, approved, rejected },
             pagination: {
                 total,
                 page,
