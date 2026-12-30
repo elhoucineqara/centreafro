@@ -17,6 +17,7 @@ export interface IMember extends Document {
     email: string;
     birthDate: Date;
     status: 'pending' | 'approved' | 'rejected';
+    archived: boolean;
     createdAt: Date;
 }
 
@@ -37,6 +38,7 @@ const MemberSchema: Schema = new Schema({
     email: { type: String, required: true },
     birthDate: { type: Date, required: true },
     status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
+    archived: { type: Boolean, default: false },
     createdAt: { type: Date, default: Date.now },
 });
 
