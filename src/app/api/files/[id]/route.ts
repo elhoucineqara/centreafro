@@ -48,6 +48,7 @@ export async function GET(
             headers: {
                 'Content-Type': metadata?.contentType || 'application/octet-stream',
                 'X-Content-Type-Options': 'nosniff',
+                'Cache-Control': 'private, no-store',
                 'Content-Disposition': `inline; filename="${file.filename as string}"`,
             },
         });
