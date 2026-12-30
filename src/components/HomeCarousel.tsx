@@ -32,9 +32,8 @@ export default function HomeCarousel() {
     const arrow = 'absolute top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-3xl font-bold text-blue-950 shadow-lg ring-2 ring-white transition-transform hover:scale-110';
 
     return (
-        <section aria-roledescription="carousel" aria-label="التعريف بالمركز" className="relative overflow-hidden bg-gradient-to-br from-blue-950 via-blue-700 to-sky-500 py-16">
+        <section aria-roledescription="carousel" aria-label="التعريف بالمركز" className="relative overflow-hidden py-16">
             {/* Soft colour halos behind the poster */}
-            <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-amber-400/30 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-cyan-300/30 blur-3xl" />
 
             <div className="relative text-center mb-10 px-4">

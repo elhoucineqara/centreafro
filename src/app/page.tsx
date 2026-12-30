@@ -14,15 +14,11 @@ export default function HomePage() {
 
 
       {/* Hero Section */}
-      <section
-        className="relative bg-gradient-to-br from-blue-900 to-blue-700 text-white overflow-hidden"
-        style={{
-          clipPath: 'polygon(0 0, 100% 0, 100% 90%, 0 100%)',
-          paddingBottom: '4rem'
-        }}
-      >
+      {/* One background behind the hero and the carousel, so there is no seam between them */}
+      <div className="bg-gradient-to-b from-blue-900 via-blue-700 to-sky-500">
+      <section className="relative text-white overflow-hidden">
         <div className="absolute inset-0 bg-[url('/logoimage.png')] opacity-10 bg-auto bg-center bg-no-repeat"></div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-32 relative z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-10 sm:pt-32 sm:pb-12 relative z-10">
           <div className="text-center max-w-3xl mx-auto space-y-8">
             <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight">
               المركز الأفرو-متوسطي للتفكير والدراسات القانونية والسوسيو اقتصادية
@@ -49,6 +45,7 @@ export default function HomePage() {
       </section>
 
       <HomeCarousel />
+      </div>
 
       {/* About Section */}
       <section id="about" className="py-20 bg-white">
