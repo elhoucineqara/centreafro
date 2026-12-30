@@ -2,12 +2,24 @@ import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Member from '@/models/Member';
 import { campaignYearOf } from '@/lib/campaignYear';
+import { CLOSED_MESSAGES, MAX_UPLOAD_BYTES, PHOTO_TYPES, TEAMS, TOO_LARGE_MESSAGE, registrationState } from '@/lib/registration';
+
+export const dynamic = 'force-dynamic';
+
+export async function GET() {
+    return NextResponse.json({ state: registrationState() });
+}
 import mongoose from 'mongoose';
 import { GridFSBucket } from 'mongodb';
 import { Readable } from 'stream';
 
 export async function POST(req: NextRequest) {
     try {
+        const state = registrationState();
+        if (state !== 'open') {
+            return NextResponse.json({ error: CLOSED_MESSAGES[state] }, { status: 403 });
+        }
+
         await dbConnect();
         const db = mongoose.connection.db;
         if (!db) {
@@ -45,6 +57,14 @@ export async function POST(req: NextRequest) {
             );
         }
 
+        const team = formData.get('team') as string;
+        if (!TEAMS.includes(team)) {
+            return NextResponse.json({ error: 'يرجى اختيار الفريق البحثي' }, { status: 400 });
+        }
+        if (formData.get('commitment') !== 'true') {
+            return NextResponse.json({ error: 'يجب الموافقة على الالتزام' }, { status: 400 });
+        }
+
         // Check if CNI already exists
         // An archived candidate may register again
         const existingMember = await Member.findOne({ cni: cni.trim().toUpperCase() });
@@ -73,18 +93,41 @@ export async function POST(req: NextRequest) {
             );
         }
 
+        const requestLetterFile = formData.get('requestLetter') as File;
+        const cvFile = formData.get('cv') as File;
+
+        if (!requestLetterFile || requestLetterFile.size === 0) {
+            return NextResponse.json({ error: 'يرجى تحميل طلب الانتساب (PDF)' }, { status: 400 });
+        }
+        if (!cvFile || cvFile.size === 0) {
+            return NextResponse.json({ error: 'يرجى تحميل السيرة الذاتية (PDF)' }, { status: 400 });
+        }
+
+        // The stored type decides how the browser opens the file, so only accept known ones
+        if (!PHOTO_TYPES[photoFile.type]) {
+            return NextResponse.json({ error: 'الصورة يجب أن تكون بصيغة JPG أو PNG' }, { status: 400 });
+        }
+        if ([cinPdfFile, requestLetterFile, cvFile].some((file) => file.type !== 'application/pdf')) {
+            return NextResponse.json({ error: 'الوثائق يجب أن تكون بصيغة PDF' }, { status: 400 });
+        }
+        if ([photoFile, cinPdfFile, requestLetterFile, cvFile].reduce((sum, file) => sum + file.size, 0) > MAX_UPLOAD_BYTES) {
+            return NextResponse.json({ error: TOO_LARGE_MESSAGE }, { status: 413 });
+        }
+
         const bucket = new GridFSBucket(db, {
             bucketName: 'uploads'
         });
 
         const uploadToGridFS = async (file: File, prefix: string) => {
             const buffer = Buffer.from(await file.arrayBuffer());
-            const filename = `${prefix}_${cni.trim().toUpperCase()}_${Date.now()}${file.name.substring(file.name.lastIndexOf('.')) || (prefix === 'photo' ? '.jpg' : '.pdf')}`;
+            const extension = PHOTO_TYPES[file.type] || '.pdf';
+            const safeCni = cni.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const filename = `${prefix}_${safeCni}_${Date.now()}${extension}`;
 
             return new Promise<string>((resolve, reject) => {
                 const uploadStream = bucket.openUploadStream(filename, {
                     metadata: {
-                        contentType: file.type || (prefix === 'photo' ? 'image/jpeg' : 'application/pdf')
+                        contentType: file.type
                     }
                 });
 
@@ -100,7 +143,14 @@ export async function POST(req: NextRequest) {
         const photoFileId = await uploadToGridFS(photoFile, 'photo');
         const cinPdfFileId = await uploadToGridFS(cinPdfFile, 'cin');
 
+        const requestLetterFileId = await uploadToGridFS(requestLetterFile, 'request');
+        const cvFileId = await uploadToGridFS(cvFile, 'cv');
+
         const application = {
+            team,
+            requestLetterUrl: `/api/files/${requestLetterFileId}`,
+            cvUrl: `/api/files/${cvFileId}`,
+            commitmentAcceptedAt: new Date(),
             year: campaignYearOf(new Date()),
             fullNameArabic,
             fullNameFrench,

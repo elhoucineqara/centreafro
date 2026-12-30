@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 
 import { motion } from 'framer-motion';
+import { CLOSED_MESSAGES, MAX_UPLOAD_BYTES, TEAMS, TOO_LARGE_MESSAGE } from '@/lib/registration';
 
 export default function RegistrationPage() {
   const router = useRouter();
@@ -24,7 +25,20 @@ export default function RegistrationPage() {
     sector: '',
     photo: null as File | null,
     cinPdf: null as File | null,
+    team: '',
+    requestLetter: null as File | null,
+    cv: null as File | null,
+    commitment: false,
   });
+
+  // The server decides whether registration is open, not the visitor's clock
+  const [state, setState] = useState<'loading' | 'before' | 'open' | 'closed'>('loading');
+  useEffect(() => {
+    fetch('/api/register', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => setState(data.state))
+      .catch(() => setState('open'));
+  }, []);
 
   const [loading, setLoading] = useState(false);
 
@@ -40,6 +54,18 @@ export default function RegistrationPage() {
       }
       if (!formData.cinPdf) {
         toast.error('يرجى تحميل نسخة البطاقة الوطنية (PDF)');
+        setLoading(false);
+        return;
+      }
+
+      if (!formData.requestLetter || !formData.cv) {
+        toast.error('يرجى تحميل طلب الانتساب والسيرة الذاتية (PDF)');
+        setLoading(false);
+        return;
+      }
+      const files = [formData.photo, formData.cinPdf, formData.requestLetter, formData.cv];
+      if (files.reduce((sum, file) => sum + file.size, 0) > MAX_UPLOAD_BYTES) {
+        toast.error(TOO_LARGE_MESSAGE);
         setLoading(false);
         return;
       }
@@ -83,6 +109,10 @@ export default function RegistrationPage() {
         sector: '',
         photo: null,
         cinPdf: null,
+        team: '',
+        requestLetter: null,
+        cv: null,
+        commitment: false,
       });
       // Reset file inputs manually if needed
       const fileInputs = document.querySelectorAll('input[type="file"]');
@@ -119,7 +149,19 @@ export default function RegistrationPage() {
             </motion.div>
           </div>
 
+          {state !== 'open' ? (
+            <div className="p-10 sm:p-16 text-center">
+              <p className="text-xl sm:text-2xl font-bold text-gray-800">{state === 'loading' ? '...' : CLOSED_MESSAGES[state]}</p>
+              {state !== 'loading' && <p className="mt-3 text-gray-500">فترة التسجيل: من 1 يناير إلى 1 فبراير 2027</p>}
+            </div>
+          ) : (
           <form onSubmit={handleSubmit} className="p-8 sm:p-10 space-y-8">
+            <div className="rounded-2xl bg-blue-50 border border-blue-100 p-5 text-sm text-blue-900 leading-relaxed">
+              <p className="font-bold mb-1">الانتساب للموسم العلمي 2027–2028</p>
+              <p>يشترط أن يكون المترشح طالباً أو حاصلاً على شهادة جامعية (الإجازة، الماستر، الدكتوراه) أو ما يعادلها.</p>
+              <p>مجموع حجم الملفات المرفقة: 4 ميغابايت على الأكثر.</p>
+            </div>
+
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -157,7 +199,7 @@ export default function RegistrationPage() {
               <div className="relative border-2 border-dashed border-gray-200 rounded-xl p-6 hover:border-blue-400 transition-colors bg-gray-50/50">
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp"
                   required
                   onChange={e => setFormData({ ...formData, photo: e.target.files?.[0] || null })}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
@@ -324,6 +366,41 @@ export default function RegistrationPage() {
             </motion.div>
 
 
+            <div>
+              <label htmlFor="team" className="block text-sm font-bold text-gray-700 mb-2">الفريق البحثي <span className="text-red-500">*</span></label>
+              <select id="team" required value={formData.team} onChange={e => setFormData({ ...formData, team: e.target.value })} className="w-full px-5 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all shadow-sm outline-none">
+                <option value="">اختر الفريق</option>
+                {TEAMS.map((team) => (
+                  <option key={team} value={team}>{team}</option>
+                ))}
+              </select>
+            </div>
+
+            {[
+              { key: 'requestLetter' as const, label: 'طلب انتساب موجه إلى رئيس الفريق المعني (PDF)' },
+              { key: 'cv' as const, label: 'السيرة الذاتية CV (PDF)' },
+            ].map(({ key, label }) => (
+              <div key={key}>
+                <label htmlFor={key} className="block text-sm font-bold text-gray-700 mb-2">{label} <span className="text-red-500">*</span></label>
+                <input
+                  id={key}
+                  type="file"
+                  accept="application/pdf"
+                  required
+                  onChange={e => setFormData({ ...formData, [key]: e.target.files?.[0] || null })}
+                  className="w-full text-sm text-gray-500 border border-gray-300 rounded-xl p-3 bg-white shadow-sm file:ml-3 file:border-0 file:rounded-lg file:bg-blue-50 file:text-blue-700 file:font-bold file:px-4 file:py-2"
+                />
+              </div>
+            ))}
+
+            <div className="rounded-2xl border border-gray-200 bg-gray-50 p-5">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" required checked={formData.commitment} onChange={e => setFormData({ ...formData, commitment: e.target.checked })} className="mt-1 w-5 h-5 shrink-0" />
+                <span className="text-sm text-gray-700 leading-relaxed">ألتزم بقوانين المركز وأخلاقياته وأهدافه، ولا سيما القانون الداخلي، وبمتابعة أنشطة المركز سنوياً والمشاركة فيها بفعالية. ويعد هذا الالتزام بمثابة موافقة على القانون الداخلي. <span className="text-red-500">*</span></span>
+              </label>
+              <p className="mt-3 text-xs text-amber-700">ملاحظة: سيتم تحديد رسم الانخراط السنوي بعد دراسة طلبات الانتساب للمركز.</p>
+            </div>
+
             <motion.div
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
@@ -339,6 +416,7 @@ export default function RegistrationPage() {
               </button>
             </motion.div>
           </form>
+          )}
         </motion.div>
       </div>
     </div>

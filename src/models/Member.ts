@@ -19,6 +19,10 @@ export interface IMember extends Document {
     status: 'pending' | 'approved' | 'rejected';
     archived: boolean;
     year?: number;
+    team?: string;
+    requestLetterUrl?: string;
+    cvUrl?: string;
+    commitmentAcceptedAt?: Date;
     createdAt: Date;
 }
 
@@ -41,6 +45,11 @@ const MemberSchema: Schema = new Schema({
     status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
     archived: { type: Boolean, default: false },
     year: { type: Number },
+    // Optional because records from before 2027 do not have them
+    team: { type: String },
+    requestLetterUrl: { type: String },
+    cvUrl: { type: String },
+    commitmentAcceptedAt: { type: Date },
     createdAt: { type: Date, default: Date.now },
     // Earlier applications of a candidate who registered again, never returned by default
     history: { type: [Schema.Types.Mixed], default: [], select: false },
