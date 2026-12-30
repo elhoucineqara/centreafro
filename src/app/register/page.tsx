@@ -127,8 +127,8 @@ export default function RegistrationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="max-w-3xl mx-auto">
+    <div className={`flex-1 flex flex-col bg-gray-50 px-4 sm:px-6 lg:px-8 font-sans ${state === 'open' ? 'py-12' : 'justify-center py-6'}`}>
+      <div className="w-full max-w-3xl mx-auto">
 
         <motion.div
           initial={{ opacity: 0, y: 30 }}
