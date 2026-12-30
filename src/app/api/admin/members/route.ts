@@ -12,7 +12,12 @@ export async function GET(req: NextRequest) {
         const page = parseInt(searchParams.get('page') || '1');
         const limit = parseInt(searchParams.get('limit') || '10');
 
-        const filter: { $or?: Array<{ [key: string]: { $regex: string; $options: string } }>; status?: string } = {};
+        const archived = searchParams.get('archived') === 'true';
+
+        // Records created before archiving existed have no "archived" field
+        const filter: { $or?: Array<{ [key: string]: { $regex: string; $options: string } }>; status?: string; archived: true | { $ne: true } } = {
+            archived: archived ? true : { $ne: true },
+        };
         if (query) {
             filter.$or = [
                 { fullNameArabic: { $regex: query, $options: 'i' } },
