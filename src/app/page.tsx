@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import HomeCarousel from '@/components/HomeCarousel';
 import AnnouncementPopup from '@/components/AnnouncementPopup';
 import { useRouter } from 'next/navigation';
 
@@ -46,6 +47,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <HomeCarousel />
 
       {/* About Section */}
       <section id="about" className="py-20 bg-white">
