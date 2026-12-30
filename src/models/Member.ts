@@ -18,6 +18,7 @@ export interface IMember extends Document {
     birthDate: Date;
     status: 'pending' | 'approved' | 'rejected';
     archived: boolean;
+    year?: number;
     createdAt: Date;
 }
 
@@ -39,6 +40,7 @@ const MemberSchema: Schema = new Schema({
     birthDate: { type: Date, required: true },
     status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
     archived: { type: Boolean, default: false },
+    year: { type: Number },
     createdAt: { type: Date, default: Date.now },
     // Earlier applications of a candidate who registered again, never returned by default
     history: { type: [Schema.Types.Mixed], default: [], select: false },
