@@ -357,6 +357,7 @@ export default function AdminDashboardPage() {
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="text-sm font-black text-slate-900 mb-1">{member.educationLevel}</div>
+                                                    {member.team && <div className="text-[10px] font-bold text-slate-500 mb-1">{member.team}</div>}
                                                     <div className="inline-flex px-2 py-0.5 bg-blue-50 text-blue-600 rounded-md text-[9px] font-black uppercase tracking-widest">{member.specialization}</div>
                                                 </td>
                                                 <td className="px-6 py-4">
@@ -388,6 +389,14 @@ export default function AdminDashboardPage() {
                                                                 </svg>
                                                             </button>
                                                         )}
+                                                        {[
+                                                            { title: 'طلب الانتساب', short: 'طلب', url: member.requestLetterUrl },
+                                                            { title: 'السيرة الذاتية', short: 'CV', url: member.cvUrl },
+                                                        ].map((doc) => doc.url && (
+                                                            <button key={doc.title} onClick={() => openPreview(doc.url as string, 'pdf')} className="px-2.5 py-2 bg-indigo-50 text-indigo-600 rounded-xl text-[10px] font-black hover:bg-indigo-600 hover:text-white transition-all shadow-sm" title={doc.title}>
+                                                                {doc.short}
+                                                            </button>
+                                                        ))}
                                                     </div>
                                                 </td>
                                                 <td className="px-6 py-4 text-center">

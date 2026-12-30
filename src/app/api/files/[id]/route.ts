@@ -47,6 +47,7 @@ export async function GET(
         return new NextResponse(readableStream, {
             headers: {
                 'Content-Type': metadata?.contentType || 'application/octet-stream',
+                'X-Content-Type-Options': 'nosniff',
                 'Content-Disposition': `inline; filename="${file.filename as string}"`,
             },
         });
