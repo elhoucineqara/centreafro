@@ -55,8 +55,8 @@ export default function HomeCarousel() {
                             ))}
                         </div>
                     </div>
-                    <button type="button" onClick={() => go(-1)} aria-label="السابق" className={`${arrow} right-2`}>›</button>
-                    <button type="button" onClick={() => go(1)} aria-label="التالي" className={`${arrow} left-2`}>‹</button>
+                    <button type="button" dir="ltr" onClick={() => go(-1)} aria-label="السابق" className={`${arrow} right-2`}>›</button>
+                    <button type="button" dir="ltr" onClick={() => go(1)} aria-label="التالي" className={`${arrow} left-2`}>‹</button>
                 </div>
 
                 <div className="mt-5 flex justify-center gap-2">
