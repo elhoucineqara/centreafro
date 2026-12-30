@@ -30,7 +30,7 @@ export default function HomeCarousel() {
     }, [index, paused, reducedMotion]);
 
     // Tall buttons standing beside the picture, never on top of it
-    const arrow = 'flex h-32 w-9 sm:h-56 sm:w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-amber-300 to-amber-500 text-3xl sm:text-5xl font-bold text-blue-950 shadow-lg ring-2 ring-white transition-transform hover:scale-105';
+    const arrow = 'flex h-32 w-9 sm:h-56 sm:w-14 shrink-0 items-center justify-center rounded-full bg-white text-3xl sm:text-5xl font-bold text-blue-950 shadow-lg transition-transform hover:scale-105';
 
     return (
         <section aria-roledescription="carousel" aria-label="التعريف بالمركز" className="relative overflow-hidden py-16">
@@ -39,7 +39,7 @@ export default function HomeCarousel() {
 
             <div className="relative text-center mb-10 px-4">
                 <h2 className="text-3xl sm:text-4xl font-black text-white mb-4">تعرّف على مركزنا</h2>
-                <div className="mx-auto h-1.5 w-28 rounded-full bg-gradient-to-l from-amber-300 to-amber-500" />
+                <div className="mx-auto h-1.5 w-28 rounded-full bg-white" />
             </div>
 
             <div
@@ -51,7 +51,7 @@ export default function HomeCarousel() {
             >
                 <div className="flex items-center gap-2 sm:gap-4">
                     <button type="button" dir="ltr" onClick={() => go(-1)} aria-label="السابق" className={arrow}>›</button>
-                    <div className="relative min-w-0 flex-1 rounded-[2rem] bg-gradient-to-br from-amber-300 via-amber-500 to-sky-300 p-1.5 shadow-2xl shadow-blue-950/60">
+                    <div className="relative min-w-0 flex-1 rounded-[2rem] bg-white/70 p-1.5 shadow-2xl shadow-blue-950/60">
                         <div
                             className="overflow-hidden rounded-[1.7rem]"
                             onTouchStart={(e) => { touchStart.current = e.touches[0].clientX; setPaused(true); }}
@@ -77,13 +77,13 @@ export default function HomeCarousel() {
                 {/* Time left before the next picture */}
                 <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-white/20">
                     {!paused && !reducedMotion && (
-                        <div key={index} className="carousel-progress h-full rounded-full bg-gradient-to-l from-amber-300 to-amber-500" style={{ animationDuration: `${SLIDE_MS}ms` }} />
+                        <div key={index} className="carousel-progress h-full rounded-full bg-white" style={{ animationDuration: `${SLIDE_MS}ms` }} />
                     )}
                 </div>
 
                 <div className="mt-4 flex justify-center gap-2.5">
                     {SLIDES.map((alt, i) => (
-                        <button key={alt} type="button" onClick={() => setIndex(i)} aria-label={`الصورة ${i + 1}`} aria-current={i === index} className={`h-2.5 rounded-full transition-all ${i === index ? 'w-9 bg-amber-400' : 'w-2.5 bg-white/50 hover:bg-white'}`} />
+                        <button key={alt} type="button" onClick={() => setIndex(i)} aria-label={`الصورة ${i + 1}`} aria-current={i === index} className={`h-2.5 rounded-full transition-all ${i === index ? 'w-9 bg-white' : 'w-2.5 bg-white/40 hover:bg-white/70'}`} />
                     ))}
                 </div>
             </div>
