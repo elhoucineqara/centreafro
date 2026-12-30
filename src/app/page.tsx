@@ -2,12 +2,14 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import AnnouncementPopup from '@/components/AnnouncementPopup';
 import { useRouter } from 'next/navigation';
 
 export default function HomePage() {
   const router = useRouter();
   return (
     <div className="min-h-screen flex flex-col font-sans">
+      <AnnouncementPopup />
 
 
       {/* Hero Section */}
@@ -141,6 +143,9 @@ export default function HomePage() {
             </span>
             <span className="px-6 py-3 bg-emerald-50 text-emerald-700 font-semibold rounded-full border border-emerald-100 hover:bg-emerald-600 hover:text-white transition-colors cursor-default shadow-sm">
               الدراسات البيئية والتنمية المستدامة
+            </span>
+            <span className="px-6 py-3 bg-amber-50 text-amber-700 font-semibold rounded-full border border-amber-100 hover:bg-amber-600 hover:text-white transition-colors cursor-default shadow-sm">
+              الدراسات الاستراتيجية والرقمية
             </span>
           </div>
         </div>
