@@ -162,25 +162,6 @@ export default function RegistrationPage() {
               <p>مجموع حجم الملفات المرفقة: 4 ميغابايت على الأكثر.</p>
             </div>
 
-              </select>
-            </div>
-
-            {[
-              { key: 'requestLetter' as const, label: 'طلب انتساب موجه إلى رئيس الفريق المعني (PDF)' },
-              { key: 'cv' as const, label: 'السيرة الذاتية CV (PDF)' },
-            ].map(({ key, label }) => (
-              <div key={key}>
-                <label htmlFor={key} className="block text-sm font-bold text-gray-700 mb-2">{label} <span className="text-red-500">*</span></label>
-                <input
-                  id={key}
-                  type="file"
-                  accept="application/pdf"
-                  required
-                  onChange={e => setFormData({ ...formData, [key]: e.target.files?.[0] || null })}
-                  className="w-full text-sm text-gray-500 border border-gray-300 rounded-xl p-3 bg-white shadow-sm file:ml-3 file:border-0 file:rounded-lg file:bg-blue-50 file:text-blue-700 file:font-bold file:px-4 file:py-2"
-                />
-              </div>
-            ))}
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -392,6 +373,25 @@ export default function RegistrationPage() {
                 {TEAMS.map((team) => (
                   <option key={team} value={team}>{team}</option>
                 ))}
+              </select>
+            </div>
+
+            {[
+              { key: 'requestLetter' as const, label: 'طلب انتساب موجه إلى رئيس الفريق المعني (PDF)' },
+              { key: 'cv' as const, label: 'السيرة الذاتية CV (PDF)' },
+            ].map(({ key, label }) => (
+              <div key={key}>
+                <label htmlFor={key} className="block text-sm font-bold text-gray-700 mb-2">{label} <span className="text-red-500">*</span></label>
+                <input
+                  id={key}
+                  type="file"
+                  accept="application/pdf"
+                  required
+                  onChange={e => setFormData({ ...formData, [key]: e.target.files?.[0] || null })}
+                  className="w-full text-sm text-gray-500 border border-gray-300 rounded-xl p-3 bg-white shadow-sm file:ml-3 file:border-0 file:rounded-lg file:bg-blue-50 file:text-blue-700 file:font-bold file:px-4 file:py-2"
+                />
+              </div>
+            ))}
 
             <div className="rounded-2xl border border-gray-200 bg-gray-50 p-5">
               <label className="flex items-start gap-3 cursor-pointer">
