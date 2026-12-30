@@ -21,3 +21,6 @@
     @apply bg-slate-200 rounded-full hover:bg-slate-300 transition-colors;
   }
 }
+/* Home page carousel: fills from right to left, like the text */
+@keyframes carousel-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.carousel-progress { transform-origin: right; animation-name: carousel-progress; animation-timing-function: linear; animation-fill-mode: both; }
