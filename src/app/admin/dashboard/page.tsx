@@ -22,6 +22,7 @@ export default function AdminDashboardPage() {
     const [showArchived, setShowArchived] = useState(false);
     const [year, setYear] = useState('');
     const [years, setYears] = useState<number[]>([]);
+    const [counts, setCounts] = useState({ all: 0, pending: 0, approved: 0, rejected: 0 });
     const [selectedMember, setSelectedMember] = useState<IMember | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [previewType, setPreviewType] = useState<'image' | 'pdf' | null>(null);
@@ -42,6 +43,7 @@ export default function AdminDashboardPage() {
             const data = await res.json();
             setMembers(data.members);
             setYears(data.years);
+            setCounts(data.counts);
             setTotalPages(data.pagination.pages);
         } catch (error: unknown) {
             if (error instanceof Error) toast.error(error.message);
@@ -89,7 +91,7 @@ export default function AdminDashboardPage() {
     const handleArchiveAll = async () => {
         const archived = !showArchived;
         const result = await MySwal.fire({
-            title: `${archived ? 'أرشفة الترشيحات الحالية' : 'استرجاع الترشيحات المؤرشفة'} ${year ? `لسنة ${year}` : '(كل السنوات)'}؟`,
+            title: archived ? 'أرشفة جميع الترشيحات الحالية؟' : 'استرجاع جميع الترشيحات المؤرشفة؟',
             text: archived ? 'لن يتم حذف أي ملف، ويمكنك استرجاعها من الأرشيف.' : 'ستعود هذه الملفات إلى القائمة الحالية.',
             icon: 'question',
             showCancelButton: true,
@@ -104,7 +106,7 @@ export default function AdminDashboardPage() {
             const res = await fetch('/api/admin/members/archive', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ archived, year: year ? Number(year) : null }),
+                body: JSON.stringify({ archived }),
             });
             if (!res.ok) throw new Error('حدث خطأ أثناء الأرشفة');
             const { count } = await res.json();
@@ -168,10 +170,10 @@ export default function AdminDashboardPage() {
             {/* Stats Overview Engine */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                    { label: 'إجمالي الأعضاء', value: members.length, color: 'blue', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z' },
-                    { label: 'طلب قيد الانتظار', value: members.filter(m => m.status === 'pending').length, color: 'amber', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
-                    { label: 'عضو مقبول', value: members.filter(m => m.status === 'approved').length, color: 'emerald', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
-                    { label: 'طلب مرفوض', value: members.filter(m => m.status === 'rejected').length, color: 'rose', icon: 'M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z' }
+                    { label: 'إجمالي الأعضاء', value: counts.all, color: 'blue', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z' },
+                    { label: 'طلب قيد الانتظار', value: counts.pending, color: 'amber', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
+                    { label: 'عضو مقبول', value: counts.approved, color: 'emerald', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+                    { label: 'طلب مرفوض', value: counts.rejected, color: 'rose', icon: 'M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z' }
                 ].map((stat, i) => (
                     <motion.div
                         key={i}
@@ -215,7 +217,7 @@ export default function AdminDashboardPage() {
                                 <button
                                     key={tab.label}
                                     onClick={() => { setShowArchived(tab.archived); setYear(''); setPage(1); }}
-                                    className={`px-4 py-2 rounded-xl text-[10px] font-black whitespace-nowrap flex-1 md:flex-initial transition-all ${showArchived === tab.archived
+                                    className={`px-4 py-2 rounded-xl text-[10px] font-black whitespace-nowrap flex-1 md:flex-initial transition-all ${!year && showArchived === tab.archived
                                         ? 'bg-white text-blue-600 shadow-sm'
                                         : 'text-slate-500 hover:text-slate-900'
                                         }`}
@@ -237,12 +239,14 @@ export default function AdminDashboardPage() {
                             ))}
                         </select>
 
-                        <button
-                            onClick={handleArchiveAll}
-                            className="w-full md:w-auto px-4 py-2 rounded-xl text-[10px] font-black whitespace-nowrap bg-slate-900 text-white hover:bg-black transition-all"
-                        >
-                            {showArchived ? 'استرجاع الكل' : 'أرشفة الكل'}
-                        </button>
+                        {!year && (
+                            <button
+                                onClick={handleArchiveAll}
+                                className="w-full md:w-auto px-4 py-2 rounded-xl text-[10px] font-black whitespace-nowrap bg-slate-900 text-white hover:bg-black transition-all"
+                            >
+                                {showArchived ? 'استرجاع الكل' : 'أرشفة الكل'}
+                            </button>
+                        )}
 
                         {/* Status Filter Tabs */}
                         <div className="flex bg-slate-100 p-1 rounded-2xl w-full md:w-auto overflow-x-auto no-scrollbar">
