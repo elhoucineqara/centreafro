@@ -4,11 +4,16 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 
 const SLIDES = [
-    'قريباً: إعلان عن فتح باب الانخراط في المركز الأفرومتوسطي للموسم العلمي 2027–2028',
     'من نحن؟ مركز بحثي علمي يسعى لتعزيز النقاش الفكري وتعميق البحث الأكاديمي',
     'أهدافنا: إعداد الدراسات، تنظيم الندوات، دعم الباحثين الشباب ونشر المعرفة',
     'رسالتنا: ردم الهوة بين التنظير الأكاديمي وواقع المجتمع',
     'لماذا تنضم إلينا؟ لأننا نؤمن بالشراكة الفاعلة لا بالعضوية الشكلية',
+    'فريق الدراسات القانونية والسياسية والدولية',
+    'فريق الدراسات الاقتصادية والتدبيرية',
+    'فريق الدراسات الاجتماعية والنفسية',
+    'فريق الدراسات التاريخية والمجالية',
+    'فريق الدراسات البيئية والتنمية المستدامة',
+    'فريق الدراسات الاستراتيجية والرقمية',
     'للمعرفة امتداد وللريادة آفاق، ومعاً ننسج تفاصيل التميز',
 ];
 
@@ -30,7 +35,7 @@ export default function HomeCarousel() {
     }, [index, paused, reducedMotion]);
 
     // Tall buttons standing beside the picture, never on top of it
-    const arrow = 'flex h-32 w-9 sm:h-56 sm:w-14 shrink-0 items-center justify-center rounded-full bg-transparent text-4xl sm:text-6xl font-light text-white transition hover:bg-white/10';
+    const arrow = 'flex h-20 w-6 sm:h-56 sm:w-14 shrink-0 items-center justify-center rounded-full bg-transparent text-4xl sm:text-6xl font-light text-white transition hover:bg-white/10';
 
     return (
         <section aria-roledescription="carousel" aria-label="التعريف بالمركز" className="relative overflow-hidden py-16">
@@ -43,17 +48,17 @@ export default function HomeCarousel() {
             </div>
 
             <div
-                className="relative mx-auto w-full max-w-2xl px-2 sm:px-4"
+                className="relative mx-auto w-full max-w-6xl px-1 sm:px-4"
                 onMouseEnter={() => setPaused(true)}
                 onMouseLeave={() => setPaused(false)}
                 onFocus={() => setPaused(true)}
                 onBlur={() => setPaused(false)}
             >
-                <div className="flex items-center gap-2 sm:gap-4">
+                <div className="flex items-center gap-1 sm:gap-4">
                     <button type="button" dir="ltr" onClick={() => go(-1)} aria-label="السابق" className={arrow}>›</button>
-                    <div className="relative min-w-0 flex-1 rounded-[2rem] shadow-2xl shadow-blue-950/40">
+                    <div className="relative min-w-0 flex-1 rounded-xl sm:rounded-[2rem] shadow-2xl shadow-blue-950/40">
                         <div
-                            className="overflow-hidden rounded-[1.7rem]"
+                            className="overflow-hidden rounded-xl sm:rounded-[2rem]"
                             onTouchStart={(e) => { touchStart.current = e.touches[0].clientX; setPaused(true); }}
                             onTouchEnd={(e) => {
                                 const moved = e.changedTouches[0].clientX - (touchStart.current ?? 0);
@@ -65,7 +70,7 @@ export default function HomeCarousel() {
                             <div dir="rtl" className="flex transition-transform duration-500 ease-out" style={{ transform: `translateX(${index * 100}%)` }}>
                                 {SLIDES.map((alt, i) => (
                                     <div key={alt} className="w-full shrink-0" aria-hidden={i !== index}>
-                                        <Image src={`/carousel/${i + 1}.jpg`} alt={alt} width={1080} height={1350} sizes="(max-width: 448px) 100vw, 448px" className="h-auto w-full" />
+                                        <Image src={`/carousel/slide-${i + 1}.jpg`} alt={alt} width={1920} height={1080} sizes="(max-width: 1152px) 100vw, 1024px" className="h-auto w-full" />
                                     </div>
                                 ))}
                             </div>
@@ -81,7 +86,7 @@ export default function HomeCarousel() {
                     )}
                 </div>
 
-                <div className="mt-4 flex justify-center gap-2.5">
+                <div className="mt-4 flex flex-wrap justify-center gap-2 sm:gap-2.5">
                     {SLIDES.map((alt, i) => (
                         <button key={alt} type="button" onClick={() => setIndex(i)} aria-label={`الصورة ${i + 1}`} aria-current={i === index} className={`h-2.5 rounded-full transition-all ${i === index ? 'w-9 bg-white' : 'w-2.5 bg-white/40 hover:bg-white/70'}`} />
                     ))}

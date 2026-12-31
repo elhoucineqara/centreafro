@@ -158,7 +158,7 @@ export default function RegistrationPage() {
           <form onSubmit={handleSubmit} className="p-8 sm:p-10 space-y-8">
             <div className="rounded-2xl bg-blue-50 border border-blue-100 p-5 text-sm text-blue-900 leading-relaxed">
               <p className="font-bold mb-1">الانتساب للموسم العلمي 2027–2028</p>
-              <p>يشترط أن يكون المترشح طالباً أو حاصلاً على شهادة جامعية (الإجازة، الماستر، الدكتوراه) أو ما يعادلها.</p>
+              <p>يشترط أن يكون المترشح طالباً أو حاصلاً على شهادة جامعية (الإجازة، الماستر، الدكتوراه) أو شهادة متابعة الدراسة.</p>
               <p>مجموع حجم الملفات المرفقة: 4 ميغابايت على الأكثر.</p>
             </div>
 
@@ -377,7 +377,7 @@ export default function RegistrationPage() {
             </div>
 
             {[
-              { key: 'requestLetter' as const, label: 'طلب انتساب موجه إلى رئيس الفريق المعني (PDF)' },
+              { key: 'requestLetter' as const, label: 'طلب انتساب موجه إلى رئيس المركز (PDF)' },
               { key: 'cv' as const, label: 'السيرة الذاتية CV (PDF)' },
             ].map(({ key, label }) => (
               <div key={key}>
@@ -398,7 +398,8 @@ export default function RegistrationPage() {
                 <input type="checkbox" required checked={formData.commitment} onChange={e => setFormData({ ...formData, commitment: e.target.checked })} className="mt-1 w-5 h-5 shrink-0" />
                 <span className="text-sm text-gray-700 leading-relaxed">ألتزم بقوانين المركز وأخلاقياته وأهدافه، ولا سيما القانون الداخلي، وبمتابعة أنشطة المركز سنوياً والمشاركة فيها بفعالية. ويعد هذا الالتزام بمثابة موافقة على القانون الداخلي. <span className="text-red-500">*</span></span>
               </label>
-              <p className="mt-3 text-xs text-amber-700">ملاحظة: سيتم تحديد رسم الانخراط السنوي بعد دراسة طلبات الانتساب للمركز.</p>
+              <p className="mt-3 text-sm font-bold text-gray-700">رسوم الانخراط السنوي: 300 درهم للطلبة، و600 درهم لغير الطلبة.</p>
+              <p className="mt-2 text-xs text-amber-700">ملاحظة: سيتم تحديد رسم الانخراط السنوي بعد دراسة طلبات الانتساب للمركز.</p>
             </div>
 
             <motion.div
