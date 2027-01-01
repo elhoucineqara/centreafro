@@ -28,6 +28,7 @@ export default function RegistrationPage() {
     team: '',
     requestLetter: null as File | null,
     cv: null as File | null,
+    diploma: null as File | null,
     commitment: false,
   });
 
@@ -58,12 +59,12 @@ export default function RegistrationPage() {
         return;
       }
 
-      if (!formData.requestLetter || !formData.cv) {
-        toast.error('يرجى تحميل طلب الانتساب والسيرة الذاتية (PDF)');
+      if (!formData.requestLetter || !formData.cv || !formData.diploma) {
+        toast.error('يرجى تحميل طلب الانتساب والسيرة الذاتية والدبلوم أو شهادة متابعة الدراسة (PDF)');
         setLoading(false);
         return;
       }
-      const files = [formData.photo, formData.cinPdf, formData.requestLetter, formData.cv];
+      const files = [formData.photo, formData.cinPdf, formData.requestLetter, formData.cv, formData.diploma];
       if (files.reduce((sum, file) => sum + file.size, 0) > MAX_UPLOAD_BYTES) {
         toast.error(TOO_LARGE_MESSAGE);
         setLoading(false);
@@ -112,6 +113,7 @@ export default function RegistrationPage() {
         team: '',
         requestLetter: null,
         cv: null,
+        diploma: null,
         commitment: false,
       });
       // Reset file inputs manually if needed
@@ -379,6 +381,7 @@ export default function RegistrationPage() {
             {[
               { key: 'requestLetter' as const, label: 'طلب انتساب موجه إلى رئيس المركز (PDF)' },
               { key: 'cv' as const, label: 'السيرة الذاتية CV (PDF)' },
+              { key: 'diploma' as const, label: 'الدبلوم أو شهادة متابعة الدراسة (PDF)' },
             ].map(({ key, label }) => (
               <div key={key}>
                 <label htmlFor={key} className="block text-sm font-bold text-gray-700 mb-2">{label} <span className="text-red-500">*</span></label>

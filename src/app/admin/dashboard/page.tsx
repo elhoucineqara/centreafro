@@ -392,6 +392,7 @@ export default function AdminDashboardPage() {
                                                         {[
                                                             { title: 'طلب الانتساب', short: 'طلب', url: member.requestLetterUrl },
                                                             { title: 'السيرة الذاتية', short: 'CV', url: member.cvUrl },
+                                                            { title: 'الدبلوم أو شهادة متابعة الدراسة', short: 'دبلوم', url: member.diplomaUrl },
                                                         ].map((doc) => doc.url && (
                                                             <button key={doc.title} onClick={() => openPreview(doc.url as string, 'pdf')} className="px-2.5 py-2 bg-indigo-50 text-indigo-600 rounded-xl text-[10px] font-black hover:bg-indigo-600 hover:text-white transition-all shadow-sm" title={doc.title}>
                                                                 {doc.short}

@@ -22,6 +22,7 @@ export interface IMember extends Document {
     team?: string;
     requestLetterUrl?: string;
     cvUrl?: string;
+    diplomaUrl?: string;
     commitmentAcceptedAt?: Date;
     createdAt: Date;
 }
@@ -49,6 +50,7 @@ const MemberSchema: Schema = new Schema({
     team: { type: String },
     requestLetterUrl: { type: String },
     cvUrl: { type: String },
+    diplomaUrl: { type: String },
     commitmentAcceptedAt: { type: Date },
     createdAt: { type: Date, default: Date.now },
     // Earlier applications of a candidate who registered again, never returned by default

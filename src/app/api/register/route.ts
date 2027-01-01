@@ -95,6 +95,7 @@ export async function POST(req: NextRequest) {
 
         const requestLetterFile = formData.get('requestLetter') as File;
         const cvFile = formData.get('cv') as File;
+        const diplomaFile = formData.get('diploma') as File;
 
         if (!requestLetterFile || requestLetterFile.size === 0) {
             return NextResponse.json({ error: 'يرجى تحميل طلب الانتساب (PDF)' }, { status: 400 });
@@ -103,14 +104,18 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'يرجى تحميل السيرة الذاتية (PDF)' }, { status: 400 });
         }
 
+        if (!diplomaFile || diplomaFile.size === 0) {
+            return NextResponse.json({ error: 'يرجى تحميل الدبلوم أو شهادة متابعة الدراسة (PDF)' }, { status: 400 });
+        }
+
         // The stored type decides how the browser opens the file, so only accept known ones
         if (!PHOTO_TYPES[photoFile.type]) {
             return NextResponse.json({ error: 'الصورة يجب أن تكون بصيغة JPG أو PNG' }, { status: 400 });
         }
-        if ([cinPdfFile, requestLetterFile, cvFile].some((file) => file.type !== 'application/pdf')) {
+        if ([cinPdfFile, requestLetterFile, cvFile, diplomaFile].some((file) => file.type !== 'application/pdf')) {
             return NextResponse.json({ error: 'الوثائق يجب أن تكون بصيغة PDF' }, { status: 400 });
         }
-        if ([photoFile, cinPdfFile, requestLetterFile, cvFile].reduce((sum, file) => sum + file.size, 0) > MAX_UPLOAD_BYTES) {
+        if ([photoFile, cinPdfFile, requestLetterFile, cvFile, diplomaFile].reduce((sum, file) => sum + file.size, 0) > MAX_UPLOAD_BYTES) {
             return NextResponse.json({ error: TOO_LARGE_MESSAGE }, { status: 413 });
         }
 
@@ -145,11 +150,13 @@ export async function POST(req: NextRequest) {
 
         const requestLetterFileId = await uploadToGridFS(requestLetterFile, 'request');
         const cvFileId = await uploadToGridFS(cvFile, 'cv');
+        const diplomaFileId = await uploadToGridFS(diplomaFile, 'diploma');
 
         const application = {
             team,
             requestLetterUrl: `/api/files/${requestLetterFileId}`,
             cvUrl: `/api/files/${cvFileId}`,
+            diplomaUrl: `/api/files/${diplomaFileId}`,
             commitmentAcceptedAt: new Date(),
             year: campaignYearOf(new Date()),
             fullNameArabic,

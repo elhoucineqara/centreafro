@@ -101,7 +101,7 @@ export default function CandidateCard({ member, onClose, onStatusUpdate }: Candi
                         )}
                     </div>
 
-                    {(member.team || member.requestLetterUrl || member.cvUrl) && (
+                    {(member.team || member.requestLetterUrl || member.cvUrl || member.diplomaUrl) && (
                         <>
                             <div className="h-px bg-gray-100"></div>
                             {member.team && <InfoItem label="الفريق البحثي" value={<span className="text-xs sm:text-sm">{member.team}</span>} />}
@@ -112,6 +112,7 @@ export default function CandidateCard({ member, onClose, onStatusUpdate }: Candi
                         {[
                             { label: 'طلب الانتساب', url: member.requestLetterUrl },
                             { label: 'السيرة الذاتية', url: member.cvUrl },
+                            { label: 'الدبلوم / شهادة الدراسة', url: member.diplomaUrl },
                             { label: 'البطاقة الوطنية', url: member.cinPdfUrl },
                         ].map((doc) => doc.url && (
                             <a key={doc.label} href={doc.url} target="_blank" rel="noopener noreferrer" className="px-4 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-100 text-xs font-bold hover:bg-rose-100">
