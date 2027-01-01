@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { IMember } from '@/models/Member';
 import CandidateCard from '@/components/CandidateCard';
+import EditMemberModal from '@/components/EditMemberModal';
 import { campaignYearOf } from '@/lib/campaignYear';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
@@ -27,6 +28,7 @@ export default function AdminDashboardPage() {
     const [years, setYears] = useState<number[]>([]);
     const [counts, setCounts] = useState({ all: 0, pending: 0, approved: 0, rejected: 0, today: 0 });
     const [selectedMember, setSelectedMember] = useState<IMember | null>(null);
+    const [editing, setEditing] = useState<IMember | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [previewType, setPreviewType] = useState<'image' | 'pdf' | null>(null);
 
@@ -438,6 +440,9 @@ export default function AdminDashboardPage() {
                                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                                             </svg>
                                                         </button>
+                                                        <button onClick={() => setEditing(member)} className="p-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition-all" title="تعديل" aria-label="تعديل">
+                                                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                                        </button>
                                                         <button onClick={() => handleDelete(member._id as unknown as string, member.fullNameArabic)} className="p-2 bg-rose-50 text-rose-600 rounded-lg hover:bg-rose-600 hover:text-white transition-all" title="حذف">
                                                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -528,6 +533,9 @@ export default function AdminDashboardPage() {
                                                         </button>
                                                     </>
                                                 )}
+                                                <button onClick={() => setEditing(member)} className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center border border-blue-100" aria-label="تعديل">
+                                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                                </button>
                                                 <button onClick={() => handleDelete(member._id as unknown as string, member.fullNameArabic)} className="w-10 h-10 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center border border-rose-100">
                                                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -584,6 +592,10 @@ export default function AdminDashboardPage() {
                     />
                 )}
             </AnimatePresence>
+
+            {editing && (
+                <EditMemberModal member={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); fetchMembers(); }} />
+            )}
 
             {/* Document Preview Modal */}
             <AnimatePresence>
