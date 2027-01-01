@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { IMember } from '@/models/Member';
 import CandidateCard from '@/components/CandidateCard';
+import { campaignYearOf } from '@/lib/campaignYear';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 
@@ -20,9 +21,11 @@ export default function AdminDashboardPage() {
     const [totalPages, setTotalPages] = useState(1);
     const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
     const [showArchived, setShowArchived] = useState(false);
-    const [year, setYear] = useState('');
+    // The dashboard opens on the campaign in progress (2027 for now)
+    const [year, setYear] = useState(() => String(campaignYearOf(new Date())));
+    const [todayOnly, setTodayOnly] = useState(false);
     const [years, setYears] = useState<number[]>([]);
-    const [counts, setCounts] = useState({ all: 0, pending: 0, approved: 0, rejected: 0 });
+    const [counts, setCounts] = useState({ all: 0, pending: 0, approved: 0, rejected: 0, today: 0 });
     const [selectedMember, setSelectedMember] = useState<IMember | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [previewType, setPreviewType] = useState<'image' | 'pdf' | null>(null);
@@ -32,7 +35,7 @@ export default function AdminDashboardPage() {
     const fetchMembers = async () => {
         setLoading(true);
         try {
-            const res = await fetch(`/api/admin/members?q=${search}&status=${statusFilter}&page=${page}&limit=10&archived=${showArchived}&year=${year}`);
+            const res = await fetch(`/api/admin/members?q=${search}&status=${statusFilter}&page=${page}&limit=10&archived=${showArchived}&year=${year}&today=${todayOnly}`);
             if (!res.ok) {
                 if (res.status === 401) {
                     router.push('/admin/login');
@@ -55,7 +58,7 @@ export default function AdminDashboardPage() {
     useEffect(() => {
         fetchMembers();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [search, page, statusFilter, showArchived, year]);
+    }, [search, page, statusFilter, showArchived, year, todayOnly]);
 
     const handleDelete = async (id: string, name: string) => {
         const result = await MySwal.fire({
@@ -168,19 +171,22 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Stats Overview Engine */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 {[
                     { label: 'إجمالي الأعضاء', value: counts.all, color: 'blue', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z' },
                     { label: 'طلب قيد الانتظار', value: counts.pending, color: 'amber', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
                     { label: 'عضو مقبول', value: counts.approved, color: 'emerald', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
-                    { label: 'طلب مرفوض', value: counts.rejected, color: 'rose', icon: 'M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z' }
+                    { label: 'طلب مرفوض', value: counts.rejected, color: 'rose', icon: 'M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z' },
+                    { label: 'تسجيلات اليوم', value: counts.today, color: 'indigo', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' }
                 ].map((stat, i) => (
                     <motion.div
                         key={i}
                         initial={{ opacity: 0, y: 15 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: i * 0.08 }}
-                        className="bg-white p-4 rounded-3xl shadow-sm border border-slate-100 relative overflow-hidden group hover:shadow-lg transition-all duration-500"
+                        // The last card filters the list to today's registrations
+                        {...(i === 4 && { role: 'button', tabIndex: 0, 'aria-pressed': todayOnly, onClick: () => { setTodayOnly(!todayOnly); setPage(1); }, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter') { setTodayOnly(!todayOnly); setPage(1); } } })}
+                        className={`${i === 4 ? 'cursor-pointer' : ''} ${i === 4 && todayOnly ? 'ring-4 ring-indigo-400' : ''} bg-white p-4 rounded-3xl shadow-sm border border-slate-100 relative overflow-hidden group hover:shadow-lg transition-all duration-500`}
                     >
                         <div className={`absolute top-0 left-0 w-1.5 h-full bg-${stat.color}-500 opacity-20 group-hover:opacity-100 transition-opacity`} />
                         <div className="flex items-center justify-between mb-3">

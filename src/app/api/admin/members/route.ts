@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Member from '@/models/Member';
-import { campaignYearFilter } from '@/lib/campaignYear';
+import { campaignYearFilter, campaignYearOf } from '@/lib/campaignYear';
 
 export async function GET(req: NextRequest) {
     try {
@@ -33,20 +33,26 @@ export async function GET(req: NextRequest) {
         const scope = year
             ? { $and: [filter.$or ? { $or: filter.$or } : {}, campaignYearFilter(year)] }
             : { ...filter };
-        const fullFilter = status !== 'all' ? { ...scope, status } : scope;
+        // "Today" starts at midnight Morocco time (UTC+1)
+        const HOUR = 60 * 60 * 1000;
+        const startOfToday = new Date(new Date(Date.now() + HOUR).setUTCHours(0, 0, 0, 0) - HOUR);
+        const todayScope = { ...scope, createdAt: { $gte: startOfToday } };
+        const listScope = searchParams.get('today') === 'true' ? todayScope : scope;
+        const fullFilter = status !== 'all' ? { ...listScope, status } : listScope;
 
         // 2026 and 2027 are always offered, plus any other year found in the records
         const found = await Member.aggregate<{ _id: number }>([
             { $group: { _id: { $ifNull: ['$year', { $year: '$createdAt' }] } } },
         ]);
-        const years = Array.from(new Set([2026, 2027, ...found.map((y) => y._id)])).sort((a, b) => b - a);
+        const years = Array.from(new Set([2026, 2027, campaignYearOf(new Date()), ...found.map((y) => y._id)])).sort((a, b) => b - a);
 
         // Totals for the cards, over every page
-        const [all, pending, approved, rejected] = await Promise.all([
+        const [all, pending, approved, rejected, today] = await Promise.all([
             Member.countDocuments(scope),
             Member.countDocuments({ ...scope, status: 'pending' }),
             Member.countDocuments({ ...scope, status: 'approved' }),
             Member.countDocuments({ ...scope, status: 'rejected' }),
+            Member.countDocuments(todayScope),
         ]);
 
         const members = await Member.find(fullFilter)
@@ -59,7 +65,7 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({
             members,
             years,
-            counts: { all, pending, approved, rejected },
+            counts: { all, pending, approved, rejected, today },
             pagination: {
                 total,
                 page,
