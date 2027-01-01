@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import Navbar from '@/components/Navbar';
+import WhatsAppButton from '@/components/WhatsAppButton';
 import { Toaster } from 'react-hot-toast';
 
 export default function ClientLayout({
@@ -23,6 +24,7 @@ export default function ClientLayout({
                 </>
             )}
             {children}
+            {!isAdminRoute && <WhatsAppButton />}
             <Toaster position="top-center" />
         </body>
     );
