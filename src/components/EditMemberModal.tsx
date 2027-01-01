@@ -74,7 +74,7 @@ export default function EditMemberModal({ member, onClose, onSaved }: { member: 
     );
 
     return (
-        <div role="dialog" aria-modal="true" aria-label="تعديل بيانات المترشح" className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div role="dialog" aria-modal="true" aria-label="تعديل بيانات المترشح" className="!mt-0 fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
             <form onSubmit={save} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl space-y-4">
                 <h3 className="text-lg font-black text-slate-900">تعديل بيانات المترشح</h3>
                 <div className="grid sm:grid-cols-2 gap-3">
