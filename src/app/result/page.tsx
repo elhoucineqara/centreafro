@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { RESULTS_LATER_MESSAGE } from '@/lib/registration';
+import { useState } from 'react';
 
 const RESULTS = {
     pending: { title: 'ملفك قيد الدراسة', text: 'لم يتم البت في طلبك بعد، يرجى العودة لاحقاً.', style: 'bg-amber-50 border-amber-200 text-amber-800' },
@@ -13,14 +12,6 @@ type Result = { name: string; status: keyof typeof RESULTS; team: string | null 
 
 export default function ResultPage() {
     const [code, setCode] = useState('');
-    // The server decides, not the visitor's clock
-    const [open, setOpen] = useState<boolean | null>(null);
-    useEffect(() => {
-        fetch('/api/result', { cache: 'no-store' })
-            .then((res) => res.json())
-            .then((data) => setOpen(data.open))
-            .catch(() => setOpen(true));
-    }, []);
     const [loading, setLoading] = useState(false);
     const [result, setResult] = useState<Result | null>(null);
     const [error, setError] = useState('');
@@ -50,10 +41,6 @@ export default function ResultPage() {
         <div className="flex-1 flex flex-col justify-center bg-gray-50 px-4 py-8 font-sans">
             <div className="w-full max-w-xl mx-auto bg-white rounded-3xl shadow-xl border border-gray-100 p-8 sm:p-10">
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-center text-gray-900 mb-2">نتيجة طلب الانتساب</h1>
-                {!open ? (
-                    <p className="mt-6 text-center text-lg font-bold text-gray-700">{open === null ? '...' : RESULTS_LATER_MESSAGE}</p>
-                ) : (
-                <>
                 <p className="text-center text-gray-500 mb-8">أدخل الرمز الذي حصلت عليه بعد التسجيل</p>
                 <form onSubmit={submit} className="space-y-4">
                     <input
@@ -81,8 +68,6 @@ export default function ResultPage() {
                         </div>
                     )}
                 </div>
-                </>
-                )}
             </div>
         </div>
     );

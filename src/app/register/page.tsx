@@ -5,7 +5,7 @@ import Link from 'next/link';
 import toast from 'react-hot-toast';
 
 import { motion } from 'framer-motion';
-import { CLOSED_MESSAGES, MAX_UPLOAD_BYTES, RESULTS_LATER_MESSAGE, TEAMS, TOO_LARGE_MESSAGE } from '@/lib/registration';
+import { CLOSED_MESSAGES, MAX_UPLOAD_BYTES, TEAMS, TOO_LARGE_MESSAGE } from '@/lib/registration';
 
 export default function RegistrationPage() {
   const [formData, setFormData] = useState({
@@ -157,12 +157,11 @@ export default function RegistrationPage() {
             <div className="p-8 sm:p-12 text-center">
               <p className="text-2xl font-extrabold text-emerald-700">تم تسجيل طلبك بنجاح</p>
               <p className="mt-4 text-gray-700">هذا هو رمزك للاطلاع على النتيجة:</p>
-              <p className="mt-1 text-sm text-gray-500">{RESULTS_LATER_MESSAGE}</p>
               <p dir="ltr" className="mt-4 rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50 py-5 text-2xl sm:text-3xl font-black tracking-widest text-blue-900 select-all">{resultCode}</p>
               <p className="mt-3 text-sm font-bold text-rose-600">احتفظ بهذا الرمز (انسخه أو التقط صورة للشاشة)، فلن يظهر مرة أخرى.</p>
               <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
                 <button type="button" onClick={() => navigator.clipboard.writeText(resultCode).then(() => toast.success('تم نسخ الرمز'), () => toast.error('تعذر النسخ، يرجى تدوين الرمز'))} className="px-6 py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">نسخ الرمز</button>
-                <Link href="/" className="px-6 py-3 rounded-xl bg-gray-100 text-gray-800 font-bold hover:bg-gray-200">الرئيسية</Link>
+                <Link href="/result" className="px-6 py-3 rounded-xl bg-gray-100 text-gray-800 font-bold hover:bg-gray-200">صفحة النتيجة</Link>
               </div>
             </div>
           ) : state !== 'open' ? (
