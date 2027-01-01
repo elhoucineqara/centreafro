@@ -2,10 +2,14 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { resultsOpen } from '@/lib/registration';
 
 export default function Navbar() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    // Checked after mounting, because the page is built before the results open
+    const [showResults, setShowResults] = useState(false);
+    useEffect(() => setShowResults(resultsOpen()), []);
 
     return (
         <nav className="bg-white shadow-sm fixed top-0 left-0 right-0 z-50 h-20">
@@ -31,7 +35,7 @@ export default function Navbar() {
                         <Link href="/#about" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">من نحن</Link>
                         <Link href="/#objectives" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">أهدافنا</Link>
                         <Link href="/#contact-form" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">اتصل بنا</Link>
-                        <Link href="/result" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">النتيجة</Link>
+                        {showResults && <Link href="/result" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">النتيجة</Link>}
                         <Link
                             href="/register"
                             className="bg-blue-600 text-white px-6 py-2 rounded-full font-bold hover:bg-blue-700 transition-colors shadow-sm"
@@ -64,7 +68,7 @@ export default function Navbar() {
                     <Link href="/#about" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50 text-right">من نحن</Link>
                     <Link href="/#objectives" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50 text-right">أهدافنا</Link>
                     <Link href="/#contact-form" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50 text-right">اتصل بنا</Link>
-                    <Link href="/result" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50 text-right">النتيجة</Link>
+                    {showResults && <Link href="/result" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50 text-right">النتيجة</Link>}
                     <Link href="/register" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center mt-4 bg-blue-600 text-white px-6 py-3 rounded-full font-bold hover:bg-blue-700 transition-colors">
                         بوابة التسجيل
                     </Link>

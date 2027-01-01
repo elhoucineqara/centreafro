@@ -26,3 +26,10 @@ export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 export const TOO_LARGE_MESSAGE = 'مجموع حجم الملفات يجب ألا يتجاوز 4 ميغابايت';
 
 export const PHOTO_TYPES: Record<string, string> = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
+
+// Results can be looked up only once the registration period is over
+export const RESULTS_LATER_MESSAGE = 'تظهر النتائج بعد انتهاء فترة التسجيل، ابتداءً من 2 فبراير 2027';
+
+export function resultsOpen(now = Date.now()) {
+    return registrationState(now) === 'closed';
+}
