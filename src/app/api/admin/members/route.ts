@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Member from '@/models/Member';
+import { generateResultCode } from '@/lib/resultCode';
 import { campaignYearFilter, campaignYearOf } from '@/lib/campaignYear';
 
 export async function GET(req: NextRequest) {
@@ -24,6 +25,7 @@ export async function GET(req: NextRequest) {
                 { fullNameArabic: { $regex: query, $options: 'i' } },
                 { fullNameFrench: { $regex: query, $options: 'i' } },
                 { cni: { $regex: query, $options: 'i' } },
+                { resultCode: { $regex: query, $options: 'i' } },
             ];
         }
 
@@ -61,6 +63,14 @@ export async function GET(req: NextRequest) {
             .limit(limit);
 
         const total = await Member.countDocuments(fullFilter);
+
+        // Candidates who registered before codes existed get one the first time they are listed
+        for (const member of members) {
+            if (member.resultCode) continue;
+            const code = generateResultCode();
+            const { modifiedCount } = await Member.updateOne({ _id: member._id, resultCode: null }, { resultCode: code });
+            member.resultCode = modifiedCount ? code : (await Member.findById(member._id).select('resultCode'))?.resultCode;
+        }
 
         return NextResponse.json({
             members,

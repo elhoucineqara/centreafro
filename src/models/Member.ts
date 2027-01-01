@@ -23,6 +23,7 @@ export interface IMember extends Document {
     requestLetterUrl?: string;
     cvUrl?: string;
     diplomaUrl?: string;
+    resultCode?: string;
     commitmentAcceptedAt?: Date;
     createdAt: Date;
 }
@@ -51,6 +52,8 @@ const MemberSchema: Schema = new Schema({
     requestLetterUrl: { type: String },
     cvUrl: { type: String },
     diplomaUrl: { type: String },
+    // Given to the candidate to look up the decision; no default, so that the unique index skips old records
+    resultCode: { type: String, unique: true, sparse: true },
     commitmentAcceptedAt: { type: Date },
     createdAt: { type: Date, default: Date.now },
     // Earlier applications of a candidate who registered again, never returned by default

@@ -1,14 +1,13 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import toast from 'react-hot-toast';
 
 import { motion } from 'framer-motion';
 import { CLOSED_MESSAGES, MAX_UPLOAD_BYTES, TEAMS, TOO_LARGE_MESSAGE } from '@/lib/registration';
 
 export default function RegistrationPage() {
-  const router = useRouter();
   const [formData, setFormData] = useState({
     // ... (I will use multi_replace to do this properly to avoid replacing the whole file)
     fullNameArabic: '',
@@ -42,6 +41,8 @@ export default function RegistrationPage() {
   }, []);
 
   const [loading, setLoading] = useState(false);
+  // Set once the application is saved: the candidate must keep this code
+  const [resultCode, setResultCode] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,7 +94,8 @@ export default function RegistrationPage() {
       }
 
       toast.success(data.message);
-      router.push('/');
+      setResultCode(data.resultCode);
+      window.scrollTo({ top: 0 });
       // Reset form
       setFormData({
         fullNameArabic: '',
@@ -129,7 +131,7 @@ export default function RegistrationPage() {
   };
 
   return (
-    <div className={`flex-1 flex flex-col bg-gray-50 px-4 sm:px-6 lg:px-8 font-sans ${state === 'open' ? 'py-12' : 'justify-center py-6'}`}>
+    <div className={`flex-1 flex flex-col bg-gray-50 px-4 sm:px-6 lg:px-8 font-sans ${state === 'open' && !resultCode ? 'py-12' : 'justify-center py-6'}`}>
       <div className="w-full max-w-3xl mx-auto">
 
         <motion.div
@@ -151,7 +153,18 @@ export default function RegistrationPage() {
             </motion.div>
           </div>
 
-          {state !== 'open' ? (
+          {resultCode ? (
+            <div className="p-8 sm:p-12 text-center">
+              <p className="text-2xl font-extrabold text-emerald-700">تم تسجيل طلبك بنجاح</p>
+              <p className="mt-4 text-gray-700">هذا هو رمزك للاطلاع على النتيجة:</p>
+              <p dir="ltr" className="mt-4 rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50 py-5 text-2xl sm:text-3xl font-black tracking-widest text-blue-900 select-all">{resultCode}</p>
+              <p className="mt-3 text-sm font-bold text-rose-600">احتفظ بهذا الرمز (انسخه أو التقط صورة للشاشة)، فلن يظهر مرة أخرى.</p>
+              <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+                <button type="button" onClick={() => navigator.clipboard.writeText(resultCode).then(() => toast.success('تم نسخ الرمز'), () => toast.error('تعذر النسخ، يرجى تدوين الرمز'))} className="px-6 py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">نسخ الرمز</button>
+                <Link href="/result" className="px-6 py-3 rounded-xl bg-gray-100 text-gray-800 font-bold hover:bg-gray-200">صفحة النتيجة</Link>
+              </div>
+            </div>
+          ) : state !== 'open' ? (
             <div className="p-10 sm:p-16 text-center">
               <p className="text-xl sm:text-2xl font-bold text-gray-800">{state === 'loading' ? '...' : CLOSED_MESSAGES[state]}</p>
               {state !== 'loading' && <p className="mt-3 text-gray-500">فترة التسجيل: من 1 يناير إلى 1 فبراير 2027</p>}

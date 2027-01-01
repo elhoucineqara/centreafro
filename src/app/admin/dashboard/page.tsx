@@ -360,6 +360,7 @@ export default function AdminDashboardPage() {
                                                                 <span className="w-1 h-1 rounded-full bg-slate-200" />
                                                                 <span className="text-slate-500">{member.cni}</span>
                                                             </div>
+                                                            <div dir="ltr" className="text-[10px] font-black text-indigo-600 tracking-widest text-right select-all">{member.resultCode}</div>
                                                         </div>
                                                     </div>
                                                 </td>
@@ -482,6 +483,7 @@ export default function AdminDashboardPage() {
                                             <div className="flex-1 min-w-0">
                                                 <div className="text-lg font-black text-slate-900 mb-0.5 tracking-tight truncate uppercase leading-tight">{member.fullNameArabic}</div>
                                                 <div className="text-[10px] text-slate-400 font-black uppercase tracking-widest leading-none mb-1">{member.fullNameFrench}</div>
+                                                <div dir="ltr" className="text-[10px] font-black text-indigo-600 tracking-widest text-right select-all mb-1">{member.resultCode}</div>
                                                 <div className="text-[10px] text-blue-500/70 font-black lowercase tracking-wider leading-none truncate">{member.email}</div>
                                             </div>
                                             <div className={`shrink-0 px-2 py-1 rounded-lg text-[8px] font-black uppercase tracking-tighter border

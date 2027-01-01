@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Member from '@/models/Member';
 import { campaignYearOf } from '@/lib/campaignYear';
+import { generateResultCode } from '@/lib/resultCode';
 import { CLOSED_MESSAGES, MAX_UPLOAD_BYTES, PHOTO_TYPES, TEAMS, TOO_LARGE_MESSAGE, registrationState } from '@/lib/registration';
 
 export const dynamic = 'force-dynamic';
@@ -152,7 +153,9 @@ export async function POST(req: NextRequest) {
         const cvFileId = await uploadToGridFS(cvFile, 'cv');
         const diplomaFileId = await uploadToGridFS(diplomaFile, 'diploma');
 
+        const resultCode = generateResultCode();
         const application = {
+            resultCode,
             team,
             requestLetterUrl: `/api/files/${requestLetterFileId}`,
             cvUrl: `/api/files/${cvFileId}`,
@@ -200,7 +203,7 @@ export async function POST(req: NextRequest) {
         }
 
         return NextResponse.json(
-            { message: 'تم تسجيل طلبك بنجاح' },
+            { message: 'تم تسجيل طلبك بنجاح', resultCode },
             { status: 201 }
         );
     } catch (err: unknown) {

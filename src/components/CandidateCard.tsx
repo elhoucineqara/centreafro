@@ -80,6 +80,7 @@ export default function CandidateCard({ member, onClose, onStatusUpdate }: Candi
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 sm:gap-x-8 gap-y-4 relative">
                         <div className="absolute -left-3 top-0 bottom-0 w-1 bg-blue-100/50 rounded-full hidden sm:block"></div>
                         <InfoItem label="رقم البطاقة" value={<span className="uppercase tracking-widest text-xs sm:text-sm">{member.cni}</span>} />
+                        {member.resultCode && <InfoItem label="رمز النتيجة" value={<span dir="ltr" className="tracking-widest text-xs sm:text-sm select-all">{member.resultCode}</span>} />}
                         <InfoItem label="رقم الهاتف" value={<span className="text-xs sm:text-sm">{member.phone}</span>} />
                         <InfoItem label="تاريخ الازدياد" value={<span className="text-xs sm:text-sm">{member.birthDate ? new Date(member.birthDate).toLocaleDateString('fr-FR') : '---'}</span>} />
                         <InfoItem label="المدينة" value={<span className="text-xs sm:text-sm">{member.city}</span>} />
